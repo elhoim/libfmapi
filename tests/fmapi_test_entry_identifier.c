@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -406,7 +407,7 @@ int fmapi_test_entry_identifier_copy_from_byte_stream(
 	{
 		/* Test libfmapi_entry_identifier_copy_from_byte_stream with memcpy failing
 		 */
-		fmapi_test_memcpy_attempts_before_fail = 0;
+		fmapi_test_memcpy_attempts_before_fail = test_number;
 
 		result = libfmapi_entry_identifier_copy_from_byte_stream(
 		          entry_identifier,
@@ -616,6 +617,166 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the values and size limits of the entry identifier functions
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_entry_identifier_values(
+     void )
+{
+	uint8_t guid_data[ 17 ];
+
+	libcerror_error_t *error                      = NULL;
+	libfmapi_entry_identifier_t *entry_identifier = NULL;
+	int result                                    = 0;
+
+	/* Initialize test
+	 */
+	result = libfmapi_entry_identifier_initialize(
+	          &entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "entry_identifier",
+	 entry_identifier );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with a byte stream that is 1 byte too small
+	 */
+	result = libfmapi_entry_identifier_copy_from_byte_stream(
+	          entry_identifier,
+	          fmapi_test_entry_identifier_data1,
+	          19,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test with a byte stream of the minimum size
+	 */
+	result = libfmapi_entry_identifier_copy_from_byte_stream(
+	          entry_identifier,
+	          fmapi_test_entry_identifier_data1,
+	          20,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test with GUID data that is 1 byte too small
+	 */
+	guid_data[ 0 ]  = 0x55;
+	guid_data[ 16 ] = 0x55;
+
+	result = libfmapi_entry_identifier_get_service_provider_identifier(
+	          entry_identifier,
+	          guid_data,
+	          15,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "guid_data[ 0 ]",
+	 guid_data[ 0 ],
+	 0x55 );
+
+	/* Test if the service provider identifier is stored at offset 4
+	 */
+	result = libfmapi_entry_identifier_get_service_provider_identifier(
+	          entry_identifier,
+	          guid_data,
+	          17,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          guid_data,
+	          &( fmapi_test_entry_identifier_data1[ 4 ] ),
+	          16 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "guid_data[ 16 ]",
+	 guid_data[ 16 ],
+	 0x55 );
+
+	/* Clean up
+	 */
+	result = libfmapi_entry_identifier_free(
+	          &entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( entry_identifier != NULL )
+	{
+		libfmapi_entry_identifier_free(
+		 &entry_identifier,
+		 NULL );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -646,6 +807,10 @@ int main(
 	FMAPI_TEST_RUN(
 	 "libfmapi_entry_identifier_copy_from_byte_stream",
 	 fmapi_test_entry_identifier_copy_from_byte_stream );
+
+	FMAPI_TEST_RUN(
+	 "libfmapi_entry_identifier_get_service_provider_identifier",
+	 fmapi_test_entry_identifier_values );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

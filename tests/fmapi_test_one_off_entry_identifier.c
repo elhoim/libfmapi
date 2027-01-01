@@ -22,6 +22,7 @@
 #include <common.h>
 #include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -46,6 +47,74 @@ uint8_t fmapi_test_one_off_entry_identifier_data2[ 52 ] = {
 	0x6e, 0x00, 0x00, 0x00, 0x55, 0x00, 0x4e, 0x00, 0x4b, 0x00, 0x4e, 0x00, 0x4f, 0x00, 0x57, 0x00,
 	0x4e, 0x00, 0x00, 0x00, 0x55, 0x00, 0x6e, 0x00, 0x6b, 0x00, 0x6e, 0x00, 0x6f, 0x00, 0x77, 0x00,
 	0x6e, 0x00, 0x00, 0x00 };
+
+uint8_t fmapi_test_one_off_entry_identifier_data3[ 23 ] = {
+	0x00, 0x00, 0x01, 0x10, 0x52, 0x65, 0x6e, 0xe9, 0x00, 0x53, 0x4d, 0x54, 0x50, 0x00, 0x80, 0x40,
+	0x62, 0x2e, 0x63, 0x00, 0xaa, 0xbb, 0xcc };
+
+uint8_t fmapi_test_one_off_entry_identifier_data4[ 32 ] = {
+	0x00, 0x00, 0x01, 0x90, 0x41, 0x00, 0x00, 0x01, 0x3d, 0xd8, 0x00, 0xde, 0x00, 0x00, 0x45, 0x00,
+	0x00, 0x01, 0x00, 0x00, 0xac, 0x20, 0x00, 0x01, 0x62, 0x00, 0x00, 0x00, 0xaa, 0xbb, 0xcc, 0xdd };
+
+uint8_t fmapi_test_one_off_entry_identifier_data5[ 7 ] = {
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fmapi_test_one_off_entry_identifier_data6[ 10 ] = {
+	0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+
+uint8_t fmapi_test_one_off_entry_identifier_ascii_utf8_display_name[ 6 ] = {
+	0x52, 0x65, 0x6e, 0xc3, 0xa9, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_ascii_utf16_display_name[ 5 ] = {
+	0x0052, 0x0065, 0x006e, 0x00e9, 0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_ascii_utf8_address_type[ 5 ] = {
+	0x53, 0x4d, 0x54, 0x50, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_ascii_utf16_address_type[ 5 ] = {
+	0x0053, 0x004d, 0x0054, 0x0050, 0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_ascii_utf8_email_address[ 8 ] = {
+	0xe2, 0x82, 0xac, 0x40, 0x62, 0x2e, 0x63, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_ascii_utf16_email_address[ 6 ] = {
+	0x20ac, 0x0040, 0x0062, 0x002e, 0x0063, 0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_unicode_utf8_display_name[ 8 ] = {
+	0x41, 0xc4, 0x80, 0xf0, 0x9f, 0x98, 0x80, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_unicode_utf16_display_name[ 5 ] = {
+	0x0041, 0x0100, 0xd83d, 0xde00, 0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_unicode_utf8_address_type[ 4 ] = {
+	0x45, 0xc4, 0x80, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_unicode_utf16_address_type[ 3 ] = {
+	0x0045, 0x0100, 0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_unicode_utf8_email_address[ 7 ] = {
+	0xe2, 0x82, 0xac, 0xc4, 0x80, 0x62, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_unicode_utf16_email_address[ 4 ] = {
+	0x20ac, 0x0100, 0x0062, 0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_empty_utf8_string[ 1 ] = {
+	0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_empty_utf16_string[ 1 ] = {
+	0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_cyrillic_utf8_display_name[ 6 ] = {
+	0x52, 0x65, 0x6e, 0xd0, 0xb9, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_cyrillic_utf16_display_name[ 5 ] = {
+	0x0052, 0x0065, 0x006e, 0x0439, 0x0000 };
+
+uint8_t fmapi_test_one_off_entry_identifier_cyrillic_utf8_email_address[ 7 ] = {
+	0xd0, 0x82, 0x40, 0x62, 0x2e, 0x63, 0x00 };
+
+uint16_t fmapi_test_one_off_entry_identifier_cyrillic_utf16_email_address[ 6 ] = {
+	0x0402, 0x0040, 0x0062, 0x002e, 0x0063, 0x0000 };
 
 /* Tests the libfmapi_one_off_entry_identifier_initialize function
  * Returns 1 if successful or 0 if not
@@ -2127,6 +2196,798 @@ on_error:
 	return( 0 );
 }
 
+/* Tests if the functions to retrieve a UTF-8 string return the expected string
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_one_off_entry_identifier_check_utf8_string(
+     libfmapi_one_off_entry_identifier_t *one_off_entry_identifier,
+     int (*get_utf8_string_size)(
+            libfmapi_one_off_entry_identifier_t *entry_identifier,
+            size_t *utf8_string_size,
+            libcerror_error_t **error ),
+     int (*get_utf8_string)(
+            libfmapi_one_off_entry_identifier_t *entry_identifier,
+            uint8_t *utf8_string,
+            size_t utf8_string_size,
+            libcerror_error_t **error ),
+     const uint8_t *expected_string,
+     size_t expected_string_size )
+{
+	uint8_t string[ 32 ];
+
+	libcerror_error_t *error = NULL;
+	size_t string_size       = 0;
+	int result               = 0;
+
+	result = get_utf8_string_size(
+	          one_off_entry_identifier,
+	          &string_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "string_size",
+	 string_size,
+	 expected_string_size );
+
+	/* Test with a string that is 1 character too small
+	 */
+	result = get_utf8_string(
+	          one_off_entry_identifier,
+	          string,
+	          expected_string_size - 1,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test with a string of the exact size
+	 */
+	result = get_utf8_string(
+	          one_off_entry_identifier,
+	          string,
+	          expected_string_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          string,
+	          expected_string,
+	          expected_string_size * sizeof( uint8_t ) );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests if the functions to retrieve a UTF-16 string return the expected string
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_one_off_entry_identifier_check_utf16_string(
+     libfmapi_one_off_entry_identifier_t *one_off_entry_identifier,
+     int (*get_utf16_string_size)(
+            libfmapi_one_off_entry_identifier_t *entry_identifier,
+            size_t *utf16_string_size,
+            libcerror_error_t **error ),
+     int (*get_utf16_string)(
+            libfmapi_one_off_entry_identifier_t *entry_identifier,
+            uint16_t *utf16_string,
+            size_t utf16_string_size,
+            libcerror_error_t **error ),
+     const uint16_t *expected_string,
+     size_t expected_string_size )
+{
+	uint16_t string[ 32 ];
+
+	libcerror_error_t *error = NULL;
+	size_t string_size       = 0;
+	int result               = 0;
+
+	result = get_utf16_string_size(
+	          one_off_entry_identifier,
+	          &string_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "string_size",
+	 string_size,
+	 expected_string_size );
+
+	/* Test with a string that is 1 character too small
+	 */
+	result = get_utf16_string(
+	          one_off_entry_identifier,
+	          string,
+	          expected_string_size - 1,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Test with a string of the exact size
+	 */
+	result = get_utf16_string(
+	          one_off_entry_identifier,
+	          string,
+	          expected_string_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = memory_compare(
+	          string,
+	          expected_string,
+	          expected_string_size * sizeof( uint16_t ) );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests if a one-off entry identifier copied from a byte stream has the expected values
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_one_off_entry_identifier_check_values(
+     const uint8_t *byte_stream,
+     size_t byte_stream_size,
+     int ascii_codepage,
+     uint16_t expected_flags,
+     const uint8_t *utf8_display_name,
+     size_t utf8_display_name_size,
+     const uint16_t *utf16_display_name,
+     size_t utf16_display_name_size,
+     const uint8_t *utf8_address_type,
+     size_t utf8_address_type_size,
+     const uint16_t *utf16_address_type,
+     size_t utf16_address_type_size,
+     const uint8_t *utf8_email_address,
+     size_t utf8_email_address_size,
+     const uint16_t *utf16_email_address,
+     size_t utf16_email_address_size )
+{
+	libcerror_error_t *error                                      = NULL;
+	libfmapi_one_off_entry_identifier_t *one_off_entry_identifier = NULL;
+	uint16_t flags                                                = 0;
+	uint16_t format_version                                       = 0xffff;
+	int result                                                    = 0;
+
+	result = libfmapi_one_off_entry_identifier_initialize(
+	          &one_off_entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfmapi_one_off_entry_identifier_copy_from_byte_stream(
+	          one_off_entry_identifier,
+	          byte_stream,
+	          byte_stream_size,
+	          ascii_codepage,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfmapi_one_off_entry_identifier_get_version(
+	          one_off_entry_identifier,
+	          &format_version,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_EQUAL_UINT16(
+	 "format_version",
+	 format_version,
+	 0 );
+
+	result = libfmapi_one_off_entry_identifier_get_flags(
+	          one_off_entry_identifier,
+	          &flags,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_EQUAL_UINT16(
+	 "flags",
+	 flags,
+	 expected_flags );
+
+	result = fmapi_test_one_off_entry_identifier_check_utf8_string(
+	          one_off_entry_identifier,
+	          libfmapi_one_off_entry_identifier_get_utf8_display_name_size,
+	          libfmapi_one_off_entry_identifier_get_utf8_display_name,
+	          utf8_display_name,
+	          utf8_display_name_size );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fmapi_test_one_off_entry_identifier_check_utf16_string(
+	          one_off_entry_identifier,
+	          libfmapi_one_off_entry_identifier_get_utf16_display_name_size,
+	          libfmapi_one_off_entry_identifier_get_utf16_display_name,
+	          utf16_display_name,
+	          utf16_display_name_size );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fmapi_test_one_off_entry_identifier_check_utf8_string(
+	          one_off_entry_identifier,
+	          libfmapi_one_off_entry_identifier_get_utf8_address_type_size,
+	          libfmapi_one_off_entry_identifier_get_utf8_address_type,
+	          utf8_address_type,
+	          utf8_address_type_size );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fmapi_test_one_off_entry_identifier_check_utf16_string(
+	          one_off_entry_identifier,
+	          libfmapi_one_off_entry_identifier_get_utf16_address_type_size,
+	          libfmapi_one_off_entry_identifier_get_utf16_address_type,
+	          utf16_address_type,
+	          utf16_address_type_size );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fmapi_test_one_off_entry_identifier_check_utf8_string(
+	          one_off_entry_identifier,
+	          libfmapi_one_off_entry_identifier_get_utf8_email_address_size,
+	          libfmapi_one_off_entry_identifier_get_utf8_email_address,
+	          utf8_email_address,
+	          utf8_email_address_size );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = fmapi_test_one_off_entry_identifier_check_utf16_string(
+	          one_off_entry_identifier,
+	          libfmapi_one_off_entry_identifier_get_utf16_email_address_size,
+	          libfmapi_one_off_entry_identifier_get_utf16_email_address,
+	          utf16_email_address,
+	          utf16_email_address_size );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = libfmapi_one_off_entry_identifier_free(
+	          &one_off_entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( one_off_entry_identifier != NULL )
+	{
+		libfmapi_one_off_entry_identifier_free(
+		 &one_off_entry_identifier,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the values of the libfmapi_one_off_entry_identifier_copy_from_byte_stream function
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_one_off_entry_identifier_values(
+     void )
+{
+	int result = 0;
+
+	/* Test ASCII strings with extended characters and trailing data
+	 */
+	result = fmapi_test_one_off_entry_identifier_check_values(
+	          fmapi_test_one_off_entry_identifier_data3,
+	          23,
+	          LIBUNA_CODEPAGE_WINDOWS_1252,
+	          0x1001,
+	          fmapi_test_one_off_entry_identifier_ascii_utf8_display_name,
+	          6,
+	          fmapi_test_one_off_entry_identifier_ascii_utf16_display_name,
+	          5,
+	          fmapi_test_one_off_entry_identifier_ascii_utf8_address_type,
+	          5,
+	          fmapi_test_one_off_entry_identifier_ascii_utf16_address_type,
+	          5,
+	          fmapi_test_one_off_entry_identifier_ascii_utf8_email_address,
+	          8,
+	          fmapi_test_one_off_entry_identifier_ascii_utf16_email_address,
+	          6 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test ASCII strings with another codepage
+	 */
+	result = fmapi_test_one_off_entry_identifier_check_values(
+	          fmapi_test_one_off_entry_identifier_data3,
+	          23,
+	          LIBUNA_CODEPAGE_WINDOWS_1251,
+	          0x1001,
+	          fmapi_test_one_off_entry_identifier_cyrillic_utf8_display_name,
+	          6,
+	          fmapi_test_one_off_entry_identifier_cyrillic_utf16_display_name,
+	          5,
+	          fmapi_test_one_off_entry_identifier_ascii_utf8_address_type,
+	          5,
+	          fmapi_test_one_off_entry_identifier_ascii_utf16_address_type,
+	          5,
+	          fmapi_test_one_off_entry_identifier_cyrillic_utf8_email_address,
+	          7,
+	          fmapi_test_one_off_entry_identifier_cyrillic_utf16_email_address,
+	          6 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test Unicode strings with code units that contain a zero byte,
+	 * a surrogate pair and trailing data
+	 */
+	result = fmapi_test_one_off_entry_identifier_check_values(
+	          fmapi_test_one_off_entry_identifier_data4,
+	          32,
+	          LIBUNA_CODEPAGE_WINDOWS_1252,
+	          0x9001,
+	          fmapi_test_one_off_entry_identifier_unicode_utf8_display_name,
+	          8,
+	          fmapi_test_one_off_entry_identifier_unicode_utf16_display_name,
+	          5,
+	          fmapi_test_one_off_entry_identifier_unicode_utf8_address_type,
+	          4,
+	          fmapi_test_one_off_entry_identifier_unicode_utf16_address_type,
+	          3,
+	          fmapi_test_one_off_entry_identifier_unicode_utf8_email_address,
+	          7,
+	          fmapi_test_one_off_entry_identifier_unicode_utf16_email_address,
+	          4 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test empty ASCII strings
+	 */
+	result = fmapi_test_one_off_entry_identifier_check_values(
+	          fmapi_test_one_off_entry_identifier_data5,
+	          7,
+	          LIBUNA_CODEPAGE_WINDOWS_1252,
+	          0x0000,
+	          fmapi_test_one_off_entry_identifier_empty_utf8_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf16_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf8_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf16_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf8_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf16_string,
+	          1 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test empty Unicode strings
+	 */
+	result = fmapi_test_one_off_entry_identifier_check_values(
+	          fmapi_test_one_off_entry_identifier_data6,
+	          10,
+	          LIBUNA_CODEPAGE_WINDOWS_1252,
+	          0x8000,
+	          fmapi_test_one_off_entry_identifier_empty_utf8_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf16_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf8_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf16_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf8_string,
+	          1,
+	          fmapi_test_one_off_entry_identifier_empty_utf16_string,
+	          1 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+/* Tests if a byte stream is only supported when it has the expected size
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_one_off_entry_identifier_check_cut_byte_stream(
+     const uint8_t *byte_stream,
+     size_t expected_byte_stream_size )
+{
+	libcerror_error_t *error                                      = NULL;
+	libfmapi_one_off_entry_identifier_t *one_off_entry_identifier = NULL;
+	size_t byte_stream_size                                       = 0;
+	int result                                                    = 0;
+
+	result = libfmapi_one_off_entry_identifier_initialize(
+	          &one_off_entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test every size, from the size of the header, that is too small
+	 */
+	for( byte_stream_size = 4;
+	     byte_stream_size < expected_byte_stream_size;
+	     byte_stream_size++ )
+	{
+		result = libfmapi_one_off_entry_identifier_copy_from_byte_stream(
+		          one_off_entry_identifier,
+		          byte_stream,
+		          byte_stream_size,
+		          LIBUNA_CODEPAGE_WINDOWS_1252,
+		          &error );
+
+		FMAPI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FMAPI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Test the full size, which fails if a value remained set after an error
+	 */
+	result = libfmapi_one_off_entry_identifier_copy_from_byte_stream(
+	          one_off_entry_identifier,
+	          byte_stream,
+	          expected_byte_stream_size,
+	          LIBUNA_CODEPAGE_WINDOWS_1252,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libfmapi_one_off_entry_identifier_free(
+	          &one_off_entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( one_off_entry_identifier != NULL )
+	{
+		libfmapi_one_off_entry_identifier_free(
+		 &one_off_entry_identifier,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libfmapi_one_off_entry_identifier_copy_from_byte_stream function with cut off data
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_one_off_entry_identifier_copy_from_cut_byte_stream(
+     void )
+{
+	int result = 0;
+
+	/* Test ASCII strings
+	 */
+	result = fmapi_test_one_off_entry_identifier_check_cut_byte_stream(
+	          fmapi_test_one_off_entry_identifier_data1,
+	          28 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	/* Test Unicode strings with code units that contain a zero byte, without
+	 * the trailing data
+	 */
+	result = fmapi_test_one_off_entry_identifier_check_cut_byte_stream(
+	          fmapi_test_one_off_entry_identifier_data4,
+	          28 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+/* Tests the libfmapi_one_off_entry_identifier_copy_from_byte_stream function with
+ * strings that are larger than the maximum allocation size
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_one_off_entry_identifier_copy_from_large_byte_stream(
+     void )
+{
+	libcerror_error_t *error                                      = NULL;
+	libfmapi_one_off_entry_identifier_t *one_off_entry_identifier = NULL;
+	uint8_t *byte_stream                                          = NULL;
+	size_t byte_stream_size                                       = 0;
+	int result                                                    = 0;
+	int string_index                                              = 0;
+
+	/* The byte stream consists of a header of 4 bytes, a string that including its
+	 * end of string character is 1 byte too large and 2 empty strings
+	 */
+	byte_stream_size = 4 + MEMORY_MAXIMUM_ALLOCATION_SIZE + 3;
+
+	byte_stream = (uint8_t *) memory_allocate(
+	                           sizeof( uint8_t ) * byte_stream_size );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "byte_stream",
+	 byte_stream );
+
+	result = libfmapi_one_off_entry_identifier_initialize(
+	          &one_off_entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "memory_set",
+	 memory_set(
+	  byte_stream,
+	  0,
+	  byte_stream_size ) );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "memory_set",
+	 memory_set(
+	  &( byte_stream[ 4 ] ),
+	  'A',
+	  MEMORY_MAXIMUM_ALLOCATION_SIZE ) );
+
+	/* Test with a display name, address type and email address that is too large
+	 */
+	for( string_index = 0;
+	     string_index < 3;
+	     string_index++ )
+	{
+		result = libfmapi_one_off_entry_identifier_copy_from_byte_stream(
+		          one_off_entry_identifier,
+		          byte_stream,
+		          byte_stream_size,
+		          LIBUNA_CODEPAGE_WINDOWS_1252,
+		          &error );
+
+		FMAPI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		FMAPI_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		/* Move the large string 1 byte so that it becomes the next string
+		 */
+		byte_stream[ 4 + string_index ]                                  = 0;
+		byte_stream[ 4 + string_index + MEMORY_MAXIMUM_ALLOCATION_SIZE ] = 'A';
+	}
+	result = libfmapi_one_off_entry_identifier_free(
+	          &one_off_entry_identifier,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	memory_free(
+	 byte_stream );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( one_off_entry_identifier != NULL )
+	{
+		libfmapi_one_off_entry_identifier_free(
+		 &one_off_entry_identifier,
+		 NULL );
+	}
+	if( byte_stream != NULL )
+	{
+		memory_free(
+		 byte_stream );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -2157,6 +3018,18 @@ int main(
 	FMAPI_TEST_RUN(
 	 "libfmapi_one_off_entry_identifier_copy_from_byte_stream",
 	 fmapi_test_one_off_entry_identifier_copy_from_byte_stream );
+
+	FMAPI_TEST_RUN(
+	 "libfmapi_one_off_entry_identifier_copy_from_byte_stream",
+	 fmapi_test_one_off_entry_identifier_values );
+
+	FMAPI_TEST_RUN(
+	 "libfmapi_one_off_entry_identifier_copy_from_byte_stream",
+	 fmapi_test_one_off_entry_identifier_copy_from_cut_byte_stream );
+
+	FMAPI_TEST_RUN(
+	 "libfmapi_one_off_entry_identifier_copy_from_byte_stream",
+	 fmapi_test_one_off_entry_identifier_copy_from_large_byte_stream );
 
 #if !defined( __BORLANDC__ ) || ( __BORLANDC__ >= 0x0560 )
 

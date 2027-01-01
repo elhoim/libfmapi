@@ -22,6 +22,7 @@
 #include <common.h>
 #include <byte_stream.h>
 #include <file_stream.h>
+#include <memory.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -63,6 +64,18 @@ uint8_t fmapi_test_lzfu_uncompressed_data1[ 197 ] = {
 	0x69, 0x73, 0x20, 0x65, 0x65, 0x6e, 0x20, 0x6f, 0x70, 0x6d, 0x65, 0x72, 0x6b, 0x69, 0x6e, 0x67,
 	0x5c, 0x6c, 0x61, 0x6e, 0x67, 0x31, 0x30, 0x34, 0x33, 0x5c, 0x70, 0x61, 0x72, 0x0d, 0x0a, 0x7d,
 	0x0d, 0x0a, 0x00, 0x00, 0x00 };
+
+uint8_t fmapi_test_lzfu_compressed_data2[ 25 ] = {
+	0x15, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x4c, 0x5a, 0x46, 0x75, 0x75, 0x69, 0xfe, 0x0d,
+	0x00, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48 };
+
+uint8_t fmapi_test_lzfu_compressed_data3[ 19 ] = {
+	0x0f, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x00, 0x4c, 0x5a, 0x46, 0x75, 0x2e, 0xae, 0xaf, 0x06,
+	0x01, 0x00, 0x04 };
+
+uint8_t fmapi_test_lzfu_compressed_data4[ 25 ] = {
+	0x15, 0x00, 0x00, 0x00, 0x10, 0x00, 0x00, 0x00, 0x4c, 0x5a, 0x46, 0x75, 0x98, 0xa0, 0xac, 0x13,
+	0x80, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x00 };
 
 /* Tests the libfmapi_lzfu_get_uncompressed_data_size function
  * Returns 1 if successful or 0 if not
@@ -255,6 +268,16 @@ int fmapi_test_lzfu_decompress(
 	FMAPI_TEST_ASSERT_IS_NULL(
 	 "error",
 	 error );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          fmapi_test_lzfu_uncompressed_data1,
+	          197 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
 
 	/* Test error cases
 	 */
@@ -470,6 +493,436 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libfmapi_lzfu_decompress function with buffers of the exact size
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_lzfu_decompress_exact_size(
+     void )
+{
+	uint8_t uncompressed_data[ 8 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = 0;
+	int result                    = 0;
+
+	/* Test compressed data with only literals
+	 */
+	uncompressed_data_size = 8;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data2,
+	          25,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 8 );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "ABCDEFGH",
+	          8 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	/* Test compressed data with a dictionary reference
+	 */
+	uncompressed_data_size = 6;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data3,
+	          19,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 6 );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "{\\rtf1",
+	          6 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfmapi_lzfu_decompress function where the LZ buffer wraps around
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_lzfu_decompress_wrap_around(
+     void )
+{
+	/* The header is followed by 29 chunks of a flag byte and 8 values
+	 * 229 references to the first 17 bytes of the dictionary, the literals "XY"
+	 * stored at LZ buffer offset 4 after wrap around and a reference of 7 bytes to
+	 * LZ buffer offset 4095 that wraps around as well
+	 */
+	uint8_t compressed_data[ 507 ] = {
+		0xf7, 0x01, 0x00, 0x00, 0x3e, 0x0f, 0x00, 0x00, 0x4c, 0x5a, 0x46, 0x75, 0x76, 0xdc, 0x70, 0xd9 };
+
+	uint8_t uncompressed_data[ 3902 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t compressed_data_offset = 16;
+	size_t uncompressed_data_size = 3902;
+	int reference_index           = 0;
+	int result                    = 0;
+	int value_index               = 0;
+
+	for( value_index = 0;
+	     value_index < 232;
+	     value_index++ )
+	{
+		if( ( value_index % 8 ) == 0 )
+		{
+			compressed_data[ compressed_data_offset++ ] = ( value_index < 224 ) ? 0xff : 0x9f;
+		}
+		if( value_index < 229 )
+		{
+			compressed_data[ compressed_data_offset++ ] = 0x00;
+			compressed_data[ compressed_data_offset++ ] = 0x0f;
+		}
+		else if( value_index < 231 )
+		{
+			compressed_data[ compressed_data_offset++ ] = (uint8_t) ( 'X' + value_index - 229 );
+		}
+		else
+		{
+			compressed_data[ compressed_data_offset++ ] = 0xff;
+			compressed_data[ compressed_data_offset++ ] = 0xf5;
+		}
+	}
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "compressed_data_offset",
+	 compressed_data_offset,
+	 (size_t) 507 );
+
+	result = libfmapi_lzfu_decompress(
+	          compressed_data,
+	          507,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	FMAPI_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 3902 );
+
+	result = memory_compare(
+	          uncompressed_data,
+	          "{\\rtf1\\ansi\\mac\\d",
+	          17 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	for( reference_index = 1;
+	     reference_index < 229;
+	     reference_index++ )
+	{
+		result = memory_compare(
+		          &( uncompressed_data[ reference_index * 17 ] ),
+		          uncompressed_data,
+		          17 );
+
+		FMAPI_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+	}
+	result = memory_compare(
+	          &( uncompressed_data[ 3893 ] ),
+	          "XYmac\\dXY",
+	          9 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+/* Tests the libfmapi_lzfu_decompress function with damaged data and small buffers
+ * Returns 1 if successful or 0 if not
+ */
+int fmapi_test_lzfu_decompress_damaged_data(
+     void )
+{
+	uint8_t uncompressed_data[ 32 ];
+
+	libcerror_error_t *error      = NULL;
+	size_t uncompressed_data_size = 0;
+	int result                    = 0;
+
+	/* Test with an uncompressed data size smaller than the value in the header
+	 */
+	uncompressed_data_size = 7;
+	uncompressed_data[ 0 ] = 0x55;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data2,
+	          25,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 8 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "uncompressed_data[ 0 ]",
+	 uncompressed_data[ 0 ],
+	 0x55 );
+
+	/* Test with compressed data that was cut off
+	 */
+	uncompressed_data_size = 16;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data2,
+	          24,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 16 );
+
+	/* Test with a checksum mismatch
+	 */
+	fmapi_test_lzfu_compressed_data2[ 24 ] ^= 0x01;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data2,
+	          25,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	fmapi_test_lzfu_compressed_data2[ 24 ] ^= 0x01;
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 16 );
+
+	/* Test with literals that exceed the uncompressed data size
+	 * The uncompressed data size in the header is set to 4
+	 */
+	fmapi_test_lzfu_compressed_data2[ 4 ] = 0x04;
+	uncompressed_data_size                = 4;
+	uncompressed_data[ 4 ]                = 0x55;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data2,
+	          25,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	fmapi_test_lzfu_compressed_data2[ 4 ] = 0x08;
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 4 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "uncompressed_data[ 4 ]",
+	 uncompressed_data[ 4 ],
+	 0x55 );
+
+	/* Test with a reference that exceeds the uncompressed data size
+	 * The uncompressed data size in the header is set to 5
+	 */
+	fmapi_test_lzfu_compressed_data3[ 4 ] = 0x05;
+	uncompressed_data_size                = 5;
+	uncompressed_data[ 0 ]                = 0x55;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data3,
+	          19,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	fmapi_test_lzfu_compressed_data3[ 4 ] = 0x06;
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 6 );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "uncompressed_data[ 0 ]",
+	 uncompressed_data[ 0 ],
+	 0x55 );
+
+	/* Test with a reference of which the second byte is missing, the reference
+	 * is flagged by the last bit of the flag byte
+	 */
+	uncompressed_data_size = 32;
+
+	result = libfmapi_lzfu_decompress(
+	          fmapi_test_lzfu_compressed_data4,
+	          25,
+	          uncompressed_data,
+	          &uncompressed_data_size,
+	          &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	FMAPI_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	FMAPI_TEST_ASSERT_EQUAL_SIZE(
+	 "uncompressed_data_size",
+	 uncompressed_data_size,
+	 (size_t) 0 );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -492,6 +945,18 @@ int main(
 	FMAPI_TEST_RUN(
 	 "libfmapi_lzfu_decompress",
 	 fmapi_test_lzfu_decompress );
+
+	FMAPI_TEST_RUN(
+	 "libfmapi_lzfu_decompress",
+	 fmapi_test_lzfu_decompress_exact_size );
+
+	FMAPI_TEST_RUN(
+	 "libfmapi_lzfu_decompress",
+	 fmapi_test_lzfu_decompress_wrap_around );
+
+	FMAPI_TEST_RUN(
+	 "libfmapi_lzfu_decompress",
+	 fmapi_test_lzfu_decompress_damaged_data );
 
 	return( EXIT_SUCCESS );
 
